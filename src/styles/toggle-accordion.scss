@@ -1,0 +1,31 @@
+.au_toggle-accordion {
+	display: grid;
+	grid-template-rows: auto 0fr;
+	transition: grid-template-rows 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+	overflow: hidden;
+	box-shadow: 0 0 0 2px var(--setting-items-background) inset;
+	border-radius: var(--radius-l);
+	background-color: transparent;
+	margin-bottom: 2em;
+
+	.au_setting:first-child {
+		margin-block-start: 0;
+	}
+
+	.au_setting:last-child {
+		margin-block-end: 0;
+	}
+
+	.au_toggle-accordion-content {
+		overflow: hidden;
+		min-height: 0;
+	}
+
+	.au_toggle-accordion-content-inner {
+		padding: 0.8em;
+	}
+
+	&.au_expanded {
+		grid-template-rows: auto 1fr;
+	}
+}

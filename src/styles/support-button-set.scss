@@ -1,0 +1,29 @@
+.au_support-btn-set {
+	.setting-item {
+		border-top: none !important;
+		background: none;
+		padding-inline: 0;
+
+		.setting-item-info {
+			flex-grow: 2;
+			text-align: right;
+		}
+
+		.setting-item-control {
+			flex-grow: 0;
+		}
+	}
+
+	.au_secondary-button {
+		color: var(--text-normal);
+	}
+
+	.au_primary-button {
+		color: var(--text-on-accent);
+		background-color: var(--interactive-accent);
+
+		&:hover {
+			background-color: var(--interactive-accent-hover);
+		}
+	}
+}
