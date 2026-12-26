@@ -1,3 +1,4 @@
+import '../styles/settings.scss';
 import { Setting } from 'obsidian';
 
 //////////////
@@ -11,6 +12,18 @@ export interface CollapsibleControlsSectionProps {
 }
 
 /**
+ * Builds the animated body of a settings card.
+ * The closing row has no padding of its own, so it can reach zero height.
+ */
+export function createCollapsibleSectionContent(sectionEl: HTMLElement, contentClass?: string): HTMLElement {
+	const collapseEl = sectionEl.createDiv('au_controls-collapse');
+	const clipEl = collapseEl.createDiv('au_controls-collapse-inner');
+	let contentClasses = 'au_controls-content';
+	if (contentClass) contentClasses = `${contentClasses} ${contentClass}`;
+	return clipEl.createDiv(contentClasses);
+}
+
+/**
  * Builds a headed, collapsible settings card (`au_section-wrapper` + `au_controls-section`).
  */
 export function createCollapsibleControlsSection(props: CollapsibleControlsSectionProps): {
@@ -20,13 +33,24 @@ export function createCollapsibleControlsSection(props: CollapsibleControlsSecti
 } {
 	const wrapperEl = props.containerEl.createDiv('au_section-wrapper');
 	const sectionEl = wrapperEl.createDiv('au_controls-section');
-	const headerEl = sectionEl.createDiv('au_controls-header au_controls-header--clickable');
+
+	// Build the header directly as a Setting rather than wrapping a Setting in a
+	// container div; Obsidian 1.15+ styles each .setting-item as its own card.
+	const headerSetting = new Setting(sectionEl)
+		.setClass('au_controls-header')
+		.setClass('au_controls-header--clickable')
+		.setName(props.heading)
+		.setDesc(props.description ?? '');
+
+	const headerEl = headerSetting.settingEl;
+	headerEl.setAttribute('role', 'button');
+	headerEl.setAttribute('tabindex', '0');
+
 	const arrowEl = headerEl.createSpan('au_collapse-arrow');
 	arrowEl.setText('›');
-	const contentWrapEl = sectionEl.createDiv('au_controls-content');
-	const contentEl = contentWrapEl.createDiv();
+	arrowEl.setAttribute('aria-hidden', 'true');
 
-	new Setting(headerEl).setName(props.heading).setDesc(props.description ?? '').setClass('au_setting');
+	const contentEl = createCollapsibleSectionContent(sectionEl);
 
 	const setExpanded = (isExpanded: boolean): void => {
 		wrapperEl.classList.toggle('au_expanded', isExpanded);
@@ -36,9 +60,17 @@ export function createCollapsibleControlsSection(props: CollapsibleControlsSecti
 
 	let isExpanded = props.isExpanded ?? true;
 	setExpanded(isExpanded);
-	headerEl.addEventListener('click', () => {
+
+	const toggleExpanded = (): void => {
 		isExpanded = !isExpanded;
 		setExpanded(isExpanded);
+	};
+
+	headerEl.addEventListener('click', toggleExpanded);
+	headerEl.addEventListener('keydown', (event: KeyboardEvent) => {
+		if (event.key !== 'Enter' && event.key !== ' ') return;
+		event.preventDefault();
+		toggleExpanded();
 	});
 
 	return { wrapperEl, contentEl, setExpanded };

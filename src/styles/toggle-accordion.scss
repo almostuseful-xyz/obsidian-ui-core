@@ -1,19 +1,34 @@
 .au_toggle-accordion {
+	position: relative;
 	display: grid;
 	grid-template-rows: auto 0fr;
-	transition: grid-template-rows 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+	transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 	overflow: hidden;
-	box-shadow: 0 0 0 2px var(--setting-items-background) inset;
 	border-radius: var(--radius-l);
 	background-color: transparent;
 	margin-bottom: 2em;
 
-	.au_setting:first-child {
-		margin-block-start: 0;
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		box-sizing: border-box;
+		border: 2px solid var(--setting-items-background);
+		border-radius: inherit;
+		pointer-events: none;
+		z-index: 1;
 	}
 
-	.au_setting:last-child {
-		margin-block-end: 0;
+	.au_toggle-accordion-header > .setting-item {
+		margin: 0 !important;
+		border: none !important;
+		position: relative;
+		z-index: 2;
+		border-radius: var(--radius-l) var(--radius-l) 0 0 !important;
+	}
+
+	&:not(.au_expanded) .au_toggle-accordion-header > .setting-item {
+		border-radius: var(--radius-l) !important;
 	}
 
 	.au_toggle-accordion-content {
@@ -22,7 +37,17 @@
 	}
 
 	.au_toggle-accordion-content-inner {
-		padding: 0.8em;
+		padding: var(--size-4-3);
+
+		> .setting-item:first-child,
+		> .au_setting:first-child {
+			margin-block-start: 0;
+		}
+
+		> .setting-item:last-child,
+		> .au_setting:last-child {
+			margin-block-end: 0;
+		}
 	}
 
 	&.au_expanded {

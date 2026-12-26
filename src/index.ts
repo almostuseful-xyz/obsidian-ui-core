@@ -1,4 +1,4 @@
-import './styles/index.scss';
+import './styles/settings.scss';
 
 //////////////
 //////////////
@@ -7,7 +7,10 @@ export { TwoWayToggleSetting } from './settings/two-way-toggle-setting';
 export { ThreeWayToggleSetting } from './settings/three-way-toggle-setting';
 export type { ThreeWayToggleOption } from './settings/three-way-toggle-setting';
 export { ToggleAccordionSetting } from './settings/toggle-accordion-setting';
-export { createCollapsibleControlsSection } from './settings/collapsible-controls-section';
+export {
+	createCollapsibleControlsSection,
+	createCollapsibleSectionContent,
+} from './settings/collapsible-controls-section';
 export type { CollapsibleControlsSectionProps } from './settings/collapsible-controls-section';
 
 export { ConfirmationModal, askConfirmation } from './modals/confirmation-modal';

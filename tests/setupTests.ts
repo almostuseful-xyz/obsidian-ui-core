@@ -8,6 +8,10 @@ HTMLElement.prototype.empty = function () {
 	this.replaceChildren();
 };
 
+HTMLElement.prototype.setText = function (val) {
+	this.textContent = typeof val === 'string' ? val : val.textContent ?? '';
+};
+
 HTMLElement.prototype.createDiv = function (cls) {
 	const el = document.createElement('div');
 	if (cls) el.className = cls;

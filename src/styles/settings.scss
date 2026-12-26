@@ -38,61 +38,137 @@
 
 .au_section-wrapper {
 	margin-bottom: 2em;
+	// Shared by the height animation and the closed-corner delay so they finish together.
+	--au-section-collapse-duration: 0.35s;
 
-	.au_controls-section {
+	// Only the body is in the animated grid. Keeping the header outside avoids
+	// auto-track jitter, and 0fr blends cleanly with 1fr.
+	.au_controls-collapse {
 		display: grid;
-		grid-template-rows: auto 0px;
+		grid-template-rows: 0fr;
 		overflow: hidden;
-		transition: grid-template-rows 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+		transition: grid-template-rows var(--au-section-collapse-duration) cubic-bezier(0.4, 0, 0.2, 1);
 	}
 
-	&.au_expanded .au_controls-section {
-		grid-template-rows: auto 1fr;
+	&.au_expanded .au_controls-collapse {
+		grid-template-rows: 1fr;
 	}
 
-	&:not(.au_expanded) .au_controls-header {
-		border-bottom-left-radius: var(--radius-l);
-		border-bottom-right-radius: var(--radius-l);
-	}
-
-	.au_controls-content {
+	.au_controls-collapse-inner {
+		// Grid item that clips the body. Padding stays on .au_controls-content inside
+		// so a collapsed card reaches true zero height.
 		min-height: 0;
 		overflow: hidden;
+	}
+
+	// Closed collapsible headers are fully rounded; open headers stay flat along
+	// the bottom. Delay applies only while closing so corners round once shut.
+	&:not(.au_expanded) > .au_controls-section > .au_controls-header--clickable.setting-item {
+		border-radius: var(--au-section-radius) !important;
+		transition:
+			opacity 0.15s ease,
+			border-radius 0s linear var(--au-section-collapse-duration) !important;
 	}
 }
 
 .au_controls-section {
+	// Default stroke stays the quiet card colour. Clickable headers override it
+	// to their own wash so the outline matches the header seamlessly.
+	--au-section-outline: var(--setting-items-background);
+	--au-section-radius: var(--radius-l);
+
+	&:has(> .au_controls-header--clickable) {
+		--au-section-outline: rgba(var(--background-modifier-hover-rgb, 128, 128, 128), 0.2);
+	}
+
+	position: relative;
 	overflow: hidden;
-	box-shadow: 0 0 0 2px var(--setting-items-background) inset;
-	border-radius: var(--radius-l);
+	border-radius: var(--au-section-radius);
 	background: transparent;
 	padding: 0;
 
+	// Draw the card outline behind the header fill so the stroke disappears
+	// cleanly where the header sits flush along the top corners.
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		box-sizing: border-box;
+		border: 2px solid var(--au-section-outline);
+		border-radius: inherit;
+		pointer-events: none;
+		z-index: 1;
+	}
+
 	.au_controls-header {
-		margin: 0;
+		// Beat Obsidian's .setting-item margin, border, and radius so the header
+		// sits flush with the card outline and shares its corner curve.
+		margin: 0 !important;
+		border: none !important;
 		position: relative;
+		z-index: 2;
+		border-radius: var(--au-section-radius) var(--au-section-radius) 0 0 !important;
 
 		&--clickable {
 			cursor: pointer;
-			padding-right: 2.8em;
+			padding-inline-end: 2.8em;
 			color: var(--text-normal);
-			background-color: rgba(var(--background-modifier-hover-rgb, 128, 128, 128), 0.2);
-			transition: opacity 0.15s ease, background-color 0.15s ease;
+			overflow: hidden;
+			background-color: var(--background-primary);
+			transition: opacity 0.15s ease;
+
+			&::before {
+				content: '';
+				position: absolute;
+				inset: 0;
+				border-radius: inherit;
+				background-color: var(--au-section-outline);
+				pointer-events: none;
+				z-index: 0;
+				transition: background-color 0.15s ease;
+			}
 
 			&:hover {
 				opacity: 1;
-				background-color: rgba(var(--background-modifier-hover-rgb, 128, 128, 128), 0.5);
+
+				&::before {
+					background-color: rgba(var(--background-modifier-hover-rgb, 128, 128, 128), 0.35);
+				}
+			}
+
+			&:focus-visible {
+				outline: none;
+
+				&::after {
+					border-radius: inherit;
+				}
+			}
+
+			.setting-item-info,
+			.setting-item-control {
+				position: relative;
+				z-index: 1;
+			}
+
+			// Keep .au_collapse-arrow separate so this higher-specificity rule does
+			// not override its position: absolute below.
+			.au_collapse-arrow {
+				z-index: 1;
 			}
 		}
 	}
 
 	.au_collapse-arrow {
 		position: absolute;
-		right: 1.2em;
+		inset-inline-end: 1.1rem;
 		top: 50%;
 		transform: translateY(-50%);
-		font-size: 1.7em;
-		opacity: 0.8;
+		font-size: 1.5em;
+		line-height: 1;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		opacity: 0.75;
 		transition: transform 0.2s ease;
 		pointer-events: none;
 
@@ -102,23 +178,36 @@
 	}
 
 	.au_setting--nested {
-		padding-inline-start: 1.25em;
-		border-inline-start: 2px solid var(--background-modifier-border);
-	}
+		margin-inline-start: var(--size-4-4);
+		position: relative;
 
-	.au_setting:first-child {
-		margin-block-start: 0;
-	}
-
-	.au_setting:last-child {
-		margin-block-end: 0;
+		&::before {
+			content: '';
+			position: absolute;
+			inset-inline-start: calc(-1 * var(--size-4-2) - 1px);
+			top: var(--size-4-1);
+			bottom: var(--size-4-1);
+			width: 2px;
+			border-radius: 1px;
+			background-color: var(--background-modifier-border);
+			pointer-events: none;
+		}
 	}
 
 	.au_controls-content {
-		padding: 0.8em;
-		padding-inline-start: 1em;
+		padding: var(--size-4-3);
 		min-height: 0;
 		overflow: hidden;
+
+		> .setting-item:first-child,
+		> .au_setting:first-child {
+			margin-block-start: 0;
+		}
+
+		> .setting-item:last-child,
+		> .au_setting:last-child {
+			margin-block-end: 0;
+		}
 	}
 }
 
@@ -144,10 +233,22 @@
 
 .au_input-medium {
 	.setting-item-control {
+		flex: 0 1 20rem;
+
 		input {
+			flex: 1 1 auto;
+			min-width: 11rem;
 			width: 100%;
 		}
 	}
+}
+
+// macOS Obsidian sets --interactive-hover equal to --interactive-normal, so
+// plain secondary buttons never visibly highlight on hover.
+body.mod-macos .au_controls-section,
+body.mod-macos .au_support-btn-set,
+body.mod-macos .au_notice {
+	--interactive-hover: color-mix(in srgb, var(--text-normal) 18%, var(--background-modifier-border));
 }
 
 .au_button-set {

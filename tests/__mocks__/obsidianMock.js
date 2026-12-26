@@ -1,18 +1,34 @@
 class Setting {
 	constructor(containerEl) {
 		this.containerEl = containerEl;
+		this.settingEl = document.createElement('div');
+		this.settingEl.className = 'setting-item';
+		this.infoEl = document.createElement('div');
+		this.infoEl.className = 'setting-item-info';
+		this.nameEl = document.createElement('div');
+		this.nameEl.className = 'setting-item-name';
+		this.descEl = document.createElement('div');
+		this.descEl.className = 'setting-item-description';
+		this.infoEl.appendChild(this.nameEl);
+		this.infoEl.appendChild(this.descEl);
 		this.controlEl = document.createElement('div');
-		containerEl.appendChild(this.controlEl);
+		this.controlEl.className = 'setting-item-control';
+		this.settingEl.appendChild(this.infoEl);
+		this.settingEl.appendChild(this.controlEl);
+		containerEl.appendChild(this.settingEl);
 		this.buttons = [];
 		this.toggles = [];
 	}
-	setClass() {
+	setClass(cls) {
+		if (cls) this.settingEl.classList.add(cls);
 		return this;
 	}
-	setName() {
+	setName(name) {
+		this.nameEl.textContent = typeof name === 'string' ? name : '';
 		return this;
 	}
-	setDesc() {
+	setDesc(desc) {
+		this.descEl.textContent = typeof desc === 'string' ? desc : '';
 		return this;
 	}
 	addButton(cb) {

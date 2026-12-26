@@ -3,7 +3,7 @@
 	align-items: flex-start;
 
 	.setting-item-info {
-		flex: 1 1 auto;
+		flex: 1 1 0;
 		min-width: 0;
 	}
 
@@ -18,15 +18,15 @@
 	}
 
 	.au_three-way-toggle-track {
-		display: flex;
-		flex-wrap: nowrap;
+		display: inline-grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 0;
 		max-width: 100%;
 	}
 
 	.au_three-way-toggle-option {
-		flex: 0 0 auto;
-		width: auto;
+		width: 100%;
+		min-width: 0;
 		height: var(--input-height);
 		min-height: var(--input-height);
 		margin: 0;
@@ -34,10 +34,12 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		white-space: nowrap;
 		box-shadow: none;
+		border: var(--border-width) solid var(--background-modifier-border);
 
-		& + & {
-			margin-inline-start: -1px;
+		& + .au_three-way-toggle-option {
+			margin-inline-start: calc(-1 * var(--border-width));
 		}
 
 		&--start {
@@ -57,29 +59,35 @@
 		&--active {
 			background-color: var(--interactive-accent);
 			color: var(--text-on-accent);
-			border-color: var(--text-normal);
+			border-color: var(--interactive-accent);
 			font-weight: var(--font-medium);
 			position: relative;
 			z-index: 1;
+
+			&:hover {
+				background-color: var(--interactive-accent-hover);
+				border-color: var(--interactive-accent-hover);
+			}
 		}
 	}
 
 	@container (max-width: 28rem) {
 		flex-wrap: wrap;
 
+		.setting-item-info {
+			flex: 1 1 100%;
+			margin-inline-end: 0;
+		}
+
 		.setting-item-control {
 			flex: 1 1 100%;
+			width: 100%;
 			justify-content: stretch;
 			margin-inline-start: 0;
 		}
 
 		.au_three-way-toggle-track {
 			width: 100%;
-		}
-
-		.au_three-way-toggle-option {
-			flex: 1 1 0;
-			min-width: 0;
 		}
 	}
 }

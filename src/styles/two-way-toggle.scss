@@ -1,14 +1,16 @@
 .au_two-way-toggle-setting {
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
+	align-items: flex-start;
 
 	.setting-item-info {
-		flex: 1 1 auto;
+		flex: 1 1 0;
 		min-width: 0;
 	}
 
 	.setting-item-control {
 		display: flex;
 		flex: 0 0 auto;
+		flex-shrink: 0;
 		flex-wrap: nowrap;
 		justify-content: flex-end;
 		max-width: 100%;
@@ -16,26 +18,28 @@
 	}
 
 	.au_two-way-toggle-track {
-		display: flex;
-		flex-wrap: nowrap;
+		display: inline-grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0;
 		max-width: 100%;
 	}
 
 	.au_two-way-toggle-option {
-		flex: 0 0 auto;
-		width: auto;
+		width: 100%;
+		min-width: 0;
 		height: var(--input-height);
 		min-height: var(--input-height);
 		margin: 0;
-		padding-inline: var(--size-4-4);
+		padding-inline: var(--size-4-3);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		white-space: nowrap;
 		box-shadow: none;
+		border: var(--border-width) solid var(--background-modifier-border);
 
-		& + & {
-			margin-inline-start: -1px;
+		& + .au_two-way-toggle-option {
+			margin-inline-start: calc(-1 * var(--border-width));
 		}
 
 		&--start {
@@ -51,26 +55,35 @@
 		&--active {
 			background-color: var(--interactive-accent);
 			color: var(--text-on-accent);
-			border-color: var(--text-normal);
+			border-color: var(--interactive-accent);
 			font-weight: var(--font-medium);
 			position: relative;
 			z-index: 1;
+
+			&:hover {
+				background-color: var(--interactive-accent-hover);
+				border-color: var(--interactive-accent-hover);
+			}
 		}
 	}
 
-	@container (min-width: 20rem) {
+	@container (max-width: 25rem) {
+		flex-wrap: wrap;
+
+		.setting-item-info {
+			flex: 1 1 100%;
+			margin-inline-end: 0;
+		}
+
 		.setting-item-control {
+			flex: 1 1 100%;
+			width: 100%;
 			justify-content: stretch;
+			margin-inline-start: 0;
 		}
 
 		.au_two-way-toggle-track {
 			width: 100%;
-		}
-
-		.au_two-way-toggle-option {
-			flex: 1 1 0;
-			width: 50%;
-			min-width: 0;
 		}
 	}
 }
