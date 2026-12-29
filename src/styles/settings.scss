@@ -181,6 +181,15 @@
 		margin-inline-start: var(--size-4-4);
 		position: relative;
 
+		// Long names such as file paths have no break points.
+		.setting-item-info {
+			min-width: 0;
+		}
+
+		.setting-item-name {
+			overflow-wrap: anywhere;
+		}
+
 		&::before {
 			content: '';
 			position: absolute;
@@ -225,6 +234,16 @@
 		font-weight: 600;
 	}
 
+	// A two-column grid squeezes the descriptions on a phone. Stack instead.
+	body.is-phone & {
+		grid-template-columns: 1fr;
+		gap: 0.2em;
+
+		.au_tips-desc {
+			margin-block-end: 0.8em;
+		}
+	}
+
 	.au_tips-desc {
 		color: var(--text-muted);
 		font-size: 0.9em;
@@ -233,7 +252,12 @@
 
 .au_input-medium {
 	.setting-item-control {
-		flex: 0 1 20rem;
+		// Use width, not a flex-basis. Obsidian's mobile settings stack the
+		// label above the control in a column, where a 20rem flex-basis would
+		// become a 20rem tall box.
+		flex: 0 1 auto;
+		width: 20rem;
+		max-width: 100%;
 
 		input {
 			flex: 1 1 auto;
@@ -241,6 +265,10 @@
 			width: 100%;
 		}
 	}
+}
+
+body.is-phone .au_input-medium .setting-item-control {
+	width: 100%;
 }
 
 // macOS Obsidian sets --interactive-hover equal to --interactive-normal, so
