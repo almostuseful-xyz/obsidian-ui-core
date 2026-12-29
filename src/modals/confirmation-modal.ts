@@ -43,9 +43,13 @@ export class ConfirmationModal extends Modal {
 			.addButton((cancelBtn) => {
 				cancelBtn.setClass('au_button');
 				cancelBtn.setButtonText(this.cancelLabel);
+				// Act before close(): Obsidian runs onClose synchronously, and askConfirmation reads onClose as a dismissal.
 				cancelBtn.onClick(() => {
-					this.close();
-					this.cancelAction();
+					try {
+						this.cancelAction();
+					} finally {
+						this.close();
+					}
 				});
 			})
 			.addButton((confirmBtn) => {
@@ -53,8 +57,11 @@ export class ConfirmationModal extends Modal {
 				confirmBtn.setWarning();
 				confirmBtn.setButtonText(this.confirmLabel);
 				confirmBtn.onClick(() => {
-					this.close();
-					this.confirmAction();
+					try {
+						this.confirmAction();
+					} finally {
+						this.close();
+					}
 				});
 			});
 	}
